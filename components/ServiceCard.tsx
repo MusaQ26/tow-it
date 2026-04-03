@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, Text, View, StyleSheet } from 'react-native';
+import { TouchableOpacity, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useColors } from '../lib/utils';
 import { BorderRadius, FontSize, FontWeight, Shadow, Spacing } from '../constants/theme';
@@ -14,6 +14,9 @@ interface ServiceCardProps {
 export default function ServiceCard({ service, onPress, index }: ServiceCardProps) {
   const colors = useColors();
   const isEmergency = service.category === 'emergency';
+  const { width } = useWindowDimensions();
+  // 2 columns with padding accounted for
+  const cardWidth = (width - Spacing.lg * 2 - Spacing.md) / 2;
 
   return (
     <TouchableOpacity
@@ -22,6 +25,8 @@ export default function ServiceCard({ service, onPress, index }: ServiceCardProp
       style={[
         styles.card,
         {
+          width: cardWidth,
+          maxWidth: 220,
           backgroundColor: colors.card,
           borderColor: isEmergency ? service.color + '40' : colors.border,
           borderWidth: isEmergency ? 1.5 : 1,
@@ -37,19 +42,19 @@ export default function ServiceCard({ service, onPress, index }: ServiceCardProp
       >
         <MaterialCommunityIcons
           name={service.icon as any}
-          size={28}
+          size={30}
           color={service.color}
         />
       </View>
       <Text
         style={[styles.title, { color: colors.text }]}
-        numberOfLines={1}
+        numberOfLines={2}
       >
         {service.title}
       </Text>
       <Text
         style={[styles.subtitle, { color: colors.textSecondary }]}
-        numberOfLines={1}
+        numberOfLines={2}
       >
         {service.subtitle}
       </Text>
@@ -64,12 +69,10 @@ export default function ServiceCard({ service, onPress, index }: ServiceCardProp
 
 const styles = StyleSheet.create({
   card: {
-    flex: 1,
     padding: Spacing.lg,
     borderRadius: BorderRadius.lg,
-    marginHorizontal: Spacing.xs,
     marginBottom: Spacing.md,
-    minHeight: 130,
+    minHeight: 140,
     position: 'relative',
   },
   iconContainer: {
@@ -83,22 +86,24 @@ const styles = StyleSheet.create({
   title: {
     fontSize: FontSize.md,
     fontWeight: FontWeight.bold,
-    marginBottom: 2,
+    marginBottom: 3,
   },
   subtitle: {
-    fontSize: FontSize.xs,
+    fontSize: FontSize.sm,
+    lineHeight: 18,
   },
   emergencyBadge: {
     position: 'absolute',
     top: Spacing.sm,
     right: Spacing.sm,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 6,
   },
   emergencyText: {
     color: '#FFF',
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: FontWeight.bold,
+    letterSpacing: 1,
   },
 });
